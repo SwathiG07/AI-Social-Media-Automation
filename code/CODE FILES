@@ -1,0 +1,1220 @@
+Twitter_Content:
+
+Extract_Tweet:
+const seenAccounts = new Set();
+
+const results = [];
+
+for (const item of $input.all()) {
+
+  const data = item.json;
+
+  const account =
+  data.creator ||
+  data.author ||
+  "Unknown";
+
+  // ONLY FIRST POST PER ACCOUNT
+  if (seenAccounts.has(account)) {
+    continue;
+  }
+
+  seenAccounts.add(account);
+
+  const tweet =
+  (
+    data.contentSnippet ||
+    data.content ||
+    data.title ||
+    ""
+  )
+  .replace(/\n/g, " ")
+  .replace(/<[^>]+>/g, "")
+  .trim();
+
+  const tweetUrl =
+(data.link || "")
+.replace(
+"https://nitter.net/",
+"https://x.com/"
+)
+.replace("#m", "");
+
+  const tweetIdMatch =
+  tweetUrl.match(/status\/(\d+)/);
+
+  const tweetId =
+  tweetIdMatch
+  ? tweetIdMatch[1]
+  : "";
+
+  results.push({
+
+    json: {
+
+      account,
+
+      tweet,
+
+      tweetUrl,
+
+      tweetId
+
+    }
+
+  });
+
+}
+
+return results;
+
+Compare_Ids:
+const processedRows =
+$items("Get_Processed_IDs", 0);
+
+// Existing IDs from sheet
+const processedIds = new Set();
+
+for (const row of processedRows) {
+
+  if (row.json.tweetId) {
+
+    processedIds.add(
+      String(row.json.tweetId).trim()
+    );
+
+  }
+
+}
+
+// Current fetched tweets
+const newTweets = [];
+
+for (const item of $input.all()) {
+
+  const currentId =
+  String(item.json.tweetId).trim();
+
+  // ONLY NEW TWEETS
+  if (!processedIds.has(currentId)) {
+
+    newTweets.push(item);
+
+  }
+
+}
+
+return newTweets;
+
+AI_Reply_Generator:
+You are an expert Twitter engagement strategist.
+
+Generate 3 highly engaging human-like Twitter replies.
+
+TWEET:
+{{$json.tweet}}
+
+RULES:
+
+* Human sounding
+* Professional but conversational
+* Slightly different emotional tone each time
+* Smart startup-founder style
+* Occasionally use natural emojis when suitable
+* Avoid cringe
+* Avoid spammy praise
+* Under 180 characters
+* Make replies feel authentic and social-media native
+
+OUTPUT FORMAT:
+
+===REPLY1===
+reply here
+
+===REPLY2===
+reply here
+
+===REPLY3===
+reply here
+
+Parse_Replies:
+const raw =
+$json.output || "";
+
+const r1 =
+raw.split("===REPLY1===")[1]
+?.split("===REPLY2===")[0]
+?.trim() || "";
+
+const r2 =
+raw.split("===REPLY2===")[1]
+?.split("===REPLY3===")[0]
+?.trim() || "";
+
+const r3 =
+raw.split("===REPLY3===")[1]
+?.trim() || "";
+
+// ORIGINAL ITEM
+const original =
+$('Compare_Ids').item.json;
+
+return {
+
+  json: {
+
+    account:
+    original.account,
+
+    tweet:
+    original.tweet,
+
+    tweetUrl:
+    original.tweetUrl,
+
+    tweetId:
+    original.tweetId,
+
+    output1: r1,
+
+    output2: r2,
+
+    output3: r3
+
+  }
+
+};
+
+Code in JavaScript:
+let text =
+"🚀 AI Engagement Digest\n\n";
+
+const posts = $json.data || [];
+
+for (const item of posts) {
+
+const post =
+item.json || item;
+
+text +=
+`━━━━━━━━━━━━━━━
+
+🔥 ACCOUNT:
+${post.account || ""}
+
+📝 POST:
+${post.tweet || ""}
+
+🔗 LINK:
+${post.tweetUrl || ""}
+
+💬 Reply 1:
+<code>${post.output1 || ""}</code>
+
+💬 Reply 2:
+<code>${post.output2 || ""}</code>
+
+💬 Reply 3:
+<code>${post.output3 || ""}</code>
+
+\n`;
+
+}
+
+return {
+  json: {
+    message: text
+  }
+};
+
+Telegram:
+Additional fields:
+Parse Mode: "HTML"
+
+WF2:
+
+Filter_Unprocessed_Posts:
+const output = [];
+
+for (const item of $input.all()) {
+
+  const row = item.json;
+
+  const status =
+    String(row.Status || "")
+      .trim();
+
+  const regenerateLinkedin =
+    String(row.Regenerate_Linkedin || "")
+      .trim()
+      .toUpperCase();
+
+  const regenerateTwitter =
+    String(row.Regenerate_Twitter || "")
+      .trim()
+      .toUpperCase();
+
+  const regenerateLinkedinImage =
+    String(row.Regenerate_Linkedin_Image || "")
+      .trim()
+      .toUpperCase();
+
+  const regenerateTwitterImage =
+    String(row.Regenerate_Twitter_Image || "")
+      .trim()
+      .toUpperCase();
+
+  // =====================================
+  // NEW POST
+  // =====================================
+
+  const isNewPost =
+    !status;
+
+  // =====================================
+  // REGENERATION
+  // =====================================
+
+  const needsRegeneration =
+
+    regenerateLinkedin === "YES" ||
+
+    regenerateTwitter === "YES" ;
+
+  // =====================================
+  // PROCESS
+  // =====================================
+
+  if (
+
+    isNewPost ||
+
+    needsRegeneration
+
+  ) {
+
+    output.push({
+      json: {
+
+        ...row,
+
+        Status:
+          isNewPost
+          ? "PendingGeneration"
+          : row.Status
+
+      }
+    });
+
+  }
+
+}
+
+return output;
+
+AI_Twitter_Content:
+You are an expert Twitter/X content strategist.
+
+TOPIC:
+{{$json.Topic}}
+
+BRAND VOICE:
+{{$json.Brand_Voice}}
+
+Create ONE highly engaging Twitter/X thread.
+
+STRICT RULES:
+
+* Each tweet must stay under 240 characters
+* Human sounding and conversational
+* Professional but engaging
+* Strong hooks
+* Avoid generic motivational lines
+* Avoid emojis
+* EVERY SINGLE tweet must end with 3–5 highly relevant Twitter/X hashtags
+* Hashtags must appear INSIDE EACH tweet block
+* Do NOT place hashtags only at the end of the full thread
+* Every tweet should independently look post-ready
+* Hashtags should feel modern, viral, startup/tech/social-media style
+* Avoid generic hashtags like #success #motivation
+* Use hashtags people actually use on Twitter/X
+* No markdown
+* No explanations
+* No intro text
+* The writing style MUST strongly match the BRAND VOICE
+
+STRICT OUTPUT FORMAT:
+
+===TWEET===
+tweet text
+
+#hashtags
+
+===SCORE===
+score
+
+===TWEET===
+tweet text
+
+#hashtags
+
+===SCORE===
+score
+
+===TWEET===
+tweet text
+
+#hashtags
+
+===SCORE===
+score
+
+===IMAGE_PROMPT===
+Write a detailed cinematic PHOTOREALISTIC Twitter/X image prompt related to the topic.
+
+IMPORTANT:
+
+* highly scroll-stopping
+* emotional
+* modern social-media style
+* NOT generic office scene
+
+===BEST_POST_TIME===
+Suggest ONE BEST Twitter/X posting time in IST.
+
+Format example:
+8:30 PM IST
+
+AI_Linkedin_Content:
+You are an expert LinkedIn content strategist.
+
+TOPIC:
+{{$json.Topic}}
+
+BRAND VOICE:
+{{$json.Brand_Voice}}
+
+Generate:
+
+1. Professional LinkedIn post
+2. LinkedIn virality score
+3. Best LinkedIn posting time in IST
+4. Topic-relevant LinkedIn visual prompt
+
+IMPORTANT VISUAL RULES:
+
+The image prompt should intelligently choose the BEST visual style depending on the topic.
+
+Possible styles:
+
+* infographic
+* educational carousel
+* professional photography
+* realistic workplace scene
+* startup storytelling visual
+* productivity workspace
+* leadership/team interaction
+* technical explainer graphic
+* modern creator-style visual
+
+STRICT RULES:
+
+* 180–250 words
+* Human storytelling
+* Professional tone
+* No emojis
+* No markdown
+* Include realistic professional hashtags
+* Image prompt must match the topic naturally
+* NO anime
+* NO cyberpunk
+* NO fantasy illustration
+* Avoid repetitive office scenes
+* Avoid generic people with laptops
+* Writing style MUST strongly match BRAND VOICE
+
+OUTPUT STRICTLY IN JSON FORMAT.
+
+EXAMPLE FORMAT:
+
+{
+"linkedin_content":"LinkedIn post here",
+
+"linkedin_virality_score":"85",
+
+"linkedin_best_post_time":"9:00 AM IST",
+
+"linkedin_image_prompt":"Topic-relevant professional LinkedIn visual prompt"
+}
+
+ONLY output valid JSON.
+
+Parse_Linkedin:
+const raw =
+  $json.output ||
+  $json.text ||
+  $json.response ||
+  $json.message ||
+  $json.content ||
+  $json.choices?.[0]?.message?.content ||
+  JSON.stringify($json);
+
+// ORIGINAL ROW
+const original =
+$('Filter_Unprocessed_Posts').item.json;
+
+// SAFE JSON PARSE
+let parsed = {};
+
+try {
+
+  parsed = JSON.parse(raw);
+
+} catch (error) {
+
+  parsed = {};
+
+}
+
+return {
+  json: {
+
+    row_id: original.row_id,
+
+    Topic: original.Topic,
+
+    Post_Time: original.Post_Time,
+
+    Approval: original.Approval,
+
+    Brand_Voice:
+      original.Brand_Voice,
+
+    Regenerate_Linkedin:
+      original.Regenerate_Linkedin || "NO",
+
+    Regenerate_Linkedin_Image:
+      original.Regenerate_Linkedin_Image || "NO",
+
+    Linkedin_Content:
+      parsed.linkedin_content || "",
+
+    Linkedin_Virality_Score:
+      parsed.linkedin_virality_score || "",
+
+    Linkedin_Best_Time:
+      parsed.linkedin_best_post_time || "",
+
+    Linkedin_Image_Prompt:
+      parsed.linkedin_image_prompt || ""
+
+  }
+};
+
+Parse_Twitter:
+const raw =
+  $json.output ||
+  $json.text ||
+  $json.response ||
+  $json.message ||
+  $json.content ||
+  $json.choices?.[0]?.message?.content ||
+  JSON.stringify($json);
+
+// ORIGINAL ROW
+const original =
+$('Filter_Unprocessed_Posts').item.json;
+
+// BEST TIME
+const bestTimeSplit =
+  raw.split("===BEST_POST_TIME===");
+
+const mainWithoutTime =
+  bestTimeSplit[0] || "";
+
+const bestPostTime =
+  bestTimeSplit[1]?.trim() || "";
+
+// IMAGE PROMPT
+const imageSplit =
+  mainWithoutTime.split("===IMAGE_PROMPT===");
+
+const tweetsSection =
+  imageSplit[0] || "";
+
+const imagePrompt =
+  imageSplit[1]?.trim() || "";
+
+// THREAD PARSE
+const tweetBlocks =
+  tweetsSection
+    .split("===TWEET===")
+    .map(t => t.trim())
+    .filter(Boolean);
+
+const tweets = [];
+const scores = [];
+
+tweetBlocks.forEach(block => {
+
+  const scoreSplit =
+    block.split("===SCORE===");
+
+  const tweet =
+    scoreSplit[0]?.trim() || "";
+
+  const score =
+    scoreSplit[1]?.trim() || "";
+
+  if (tweet) {
+    tweets.push(tweet);
+  }
+
+  if (score) {
+
+    scores.push(
+      `Tweet ${scores.length + 1}: ${score}`
+    );
+
+  }
+
+});
+let bestIndex = 0;
+let highestScore = 0;
+
+scores.forEach((s, i) => {
+
+const num =
+parseInt(
+s.match(/\d+/)?.[0] || "0"
+);
+
+if (num > highestScore) {
+
+highestScore = num;
+bestIndex = i;
+
+}
+
+});
+
+const bestTweet =
+tweets[bestIndex] || tweets[0];
+return {
+  json: {
+
+    row_id: original.row_id,
+
+    Topic: original.Topic,
+
+    Post_Time: original.Post_Time,
+
+    Approval: original.Approval,
+    Best_Twitter_Post:
+bestTweet,
+    Brand_Voice:
+      original.Brand_Voice,
+
+    Regenerate_Twitter:
+      original.Regenerate_Twitter || "NO",
+
+    Regenerate_Twitter_Image:
+      original.Regenerate_Twitter_Image || "NO",
+
+    Twitter_Content:
+      tweets.join("\n\n"),
+
+    Twitter_Virality_Score:
+      scores.join(" | "),
+
+    Twitter_Best_Time:
+      bestPostTime,
+
+    Twitter_Image_Prompt:
+      imagePrompt
+
+  }
+};
+
+CODE_JS_FULL:
+const randomSeed =
+Math.floor(Math.random() * 100000);
+
+// ALL GENERATED TWEETS (for Google Sheet)
+const twitterContent =
+$('Parse_Twitter').item.json.Twitter_Content || "";
+
+// ONLY BEST TWEET (for Twitter button)
+const twitterButtonContent =
+$('Parse_Twitter').item.json.Best_Twitter_Post || "";
+
+const linkedinContent =
+$('Parse_Linkedin').item.json.Linkedin_Content || "";
+
+// ENCODE
+const twitterText =
+encodeURIComponent(twitterButtonContent);
+
+const linkedinText =
+encodeURIComponent(linkedinContent);
+
+// SOCIAL LINKS
+const twitterLink =
+`https://twitter.com/intent/tweet?text=${twitterText}`;
+
+const linkedinLink =
+`https://www.linkedin.com/feed/?shareActive=true&text=${linkedinText}`;
+
+// IMAGE URLS
+const linkedinImageUrl =
+`https://image.pollinations.ai/prompt/${encodeURIComponent($('Parse_Linkedin').item.json.Linkedin_Image_Prompt)}?model=flux&width=1200&height=1200&seed=${randomSeed}&nologo=true`;
+
+const twitterImageUrl =
+`https://image.pollinations.ai/prompt/${encodeURIComponent($('Parse_Twitter').item.json.Twitter_Image_Prompt)}?model=flux&width=1024&height=576&seed=${randomSeed + 1}&nologo=true`;
+
+return {
+
+json: {
+
+...$('Filter_Unprocessed_Posts').item.json,
+
+// STORE ALL TWEETS
+Twitter_Content:
+twitterContent,
+
+// STORE BEST TWEET
+Twitter_Button_Content:
+twitterButtonContent,
+
+Linkedin_Content:
+linkedinContent,
+
+Twitter_Virality_Score:
+$('Parse_Twitter').item.json.Twitter_Virality_Score,
+
+Linkedin_Virality_Score:
+$('Parse_Linkedin').item.json.Linkedin_Virality_Score,
+
+Twitter_Best_Time:
+$('Parse_Twitter').item.json.Twitter_Best_Time,
+
+Linkedin_Best_Time:
+$('Parse_Linkedin').item.json.Linkedin_Best_Time,
+
+Twitter_Image_Prompt:
+$('Parse_Twitter').item.json.Twitter_Image_Prompt,
+
+Linkedin_Image_Prompt:
+$('Parse_Linkedin').item.json.Linkedin_Image_Prompt,
+
+Twitter_Image_URL:
+twitterImageUrl,
+
+Linkedin_Image_URL:
+linkedinImageUrl,
+
+// BUTTON LINKS
+Twitter_Link:
+twitterLink,
+
+LinkedIn_Link:
+linkedinLink,
+
+Regenerate_Linkedin:
+"NO",
+
+Regenerate_Twitter:
+"NO",
+
+Status:
+"Generated",
+
+Generated_At:
+new Date().toLocaleString(
+"en-IN",
+{
+timeZone: "Asia/Kolkata"
+}
+)
+
+}
+
+};
+
+Parse_Twitter1:
+const raw =
+$json.output ||
+$json.text ||
+$json.response ||
+$json.message ||
+$json.content ||
+$json.choices?.[0]?.message?.content ||
+JSON.stringify($json);
+
+// ORIGINAL ROW
+const original =
+$('Filter_Unprocessed_Posts').item.json;
+
+// BEST TIME
+const bestTimeSplit =
+raw.split("===BEST_POST_TIME===");
+
+const mainWithoutTime =
+bestTimeSplit[0] || "";
+
+const bestPostTime =
+bestTimeSplit[1]?.trim() || "";
+
+// IMAGE PROMPT
+const imageSplit =
+mainWithoutTime.split("===IMAGE_PROMPT===");
+
+const tweetsSection =
+imageSplit[0] || "";
+
+const imagePrompt =
+imageSplit[1]?.trim() || "";
+
+// THREAD PARSE
+const tweetBlocks =
+tweetsSection
+.split("===TWEET===")
+.map(t => t.trim())
+.filter(Boolean);
+
+const tweets = [];
+const scores = [];
+
+tweetBlocks.forEach(block => {
+
+const scoreSplit =
+block.split("===SCORE===");
+
+const tweet =
+scoreSplit[0]?.trim() || "";
+
+const score =
+scoreSplit[1]?.trim() || "";
+
+if (tweet) {
+tweets.push(tweet);
+}
+
+if (score) {
+
+```
+scores.push(
+  `Tweet ${scores.length + 1}: ${score}`
+);
+```
+
+}
+
+});
+
+// BEST TWEET SELECTION
+let bestIndex = 0;
+let highestScore = 0;
+
+scores.forEach((s, i) => {
+
+const num =
+parseInt(
+s.match(/\d+/)?.[0] || "0"
+);
+
+if (num > highestScore) {
+
+```
+highestScore = num;
+bestIndex = i;
+```
+
+}
+
+});
+
+const bestTweet =
+tweets[bestIndex] || tweets[0];
+
+return {
+json: {
+
+```
+row_id: original.row_id,
+
+Topic: original.Topic,
+
+Post_Time: original.Post_Time,
+
+Approval: original.Approval,
+
+Brand_Voice:
+  original.Brand_Voice,
+
+Regenerate_Twitter:
+  original.Regenerate_Twitter || "NO",
+
+Regenerate_Twitter_Image:
+  original.Regenerate_Twitter_Image || "NO",
+
+// ALL TWEETS
+Twitter_Content:
+  tweets.join("\n\n"),
+
+// ONLY BEST TWEET
+Best_Twitter_Post:
+  bestTweet,
+
+Twitter_Virality_Score:
+  scores.join(" | "),
+
+Twitter_Best_Time:
+  bestPostTime,
+
+Twitter_Image_Prompt:
+  imagePrompt
+```
+
+}
+};
+
+CODE_JS_TWITTER:
+const randomSeed =
+Math.floor(Math.random() * 100000);
+
+const oldData =
+$('Filter_Unprocessed_Posts').item.json;
+
+// ALL TWEETS
+const twitterContent =
+$('Parse_Twitter1').item.json.Twitter_Content || "";
+
+// ONLY BEST TWEET
+const twitterButtonContent =
+$('Parse_Twitter1').item.json.Best_Twitter_Post || "";
+
+// BUTTON TEXT
+const twitterText =
+encodeURIComponent(twitterButtonContent);
+
+// TWITTER BUTTON LINK
+const twitterLink =
+`https://twitter.com/intent/tweet?text=${twitterText}`;
+
+// IMAGE URL
+const twitterImageUrl =
+`https://image.pollinations.ai/prompt/${encodeURIComponent($('Parse_Twitter1').item.json.Twitter_Image_Prompt)}?model=flux&width=1024&height=576&seed=${randomSeed + 1}&nologo=true`;
+
+return {
+json: {
+
+...oldData,
+
+// STORE ALL TWEETS
+Twitter_Content:
+twitterContent,
+
+// STORE BEST TWEET
+Twitter_Button_Content:
+twitterButtonContent,
+
+Twitter_Virality_Score:
+$('Parse_Twitter1').item.json.Twitter_Virality_Score,
+
+Twitter_Best_Time:
+$('Parse_Twitter1').item.json.Twitter_Best_Time,
+
+Twitter_Image_Prompt:
+$('Parse_Twitter1').item.json.Twitter_Image_Prompt,
+
+Twitter_Image_URL:
+twitterImageUrl,
+
+// BUTTON POSTS ONLY ONE TWEET
+Twitter_Link:
+twitterLink,
+
+Regenerate_Twitter:
+"NO",
+
+Status:
+"Generated",
+
+Generated_At:
+new Date().toLocaleString(
+"en-IN",
+{
+timeZone: "Asia/Kolkata"
+}
+)
+
+}
+};
+
+Parse_Linkedin1:
+const raw =
+  $json.output ||
+  $json.text ||
+  $json.response ||
+  $json.message ||
+  $json.content ||
+  $json.choices?.[0]?.message?.content ||
+  JSON.stringify($json);
+
+// ORIGINAL ROW
+const original =
+$('Filter_Unprocessed_Posts').item.json;
+
+// SAFE JSON PARSE
+let parsed = {};
+
+try {
+
+  parsed = JSON.parse(raw);
+
+} catch (error) {
+
+  parsed = {};
+
+}
+
+return {
+  json: {
+
+    row_id: original.row_id,
+
+    Topic: original.Topic,
+
+    Post_Time: original.Post_Time,
+
+    Approval: original.Approval,
+
+    Brand_Voice:
+      original.Brand_Voice,
+
+    Regenerate_Linkedin:
+      original.Regenerate_Linkedin || "NO",
+
+    Regenerate_Linkedin_Image:
+      original.Regenerate_Linkedin_Image || "NO",
+
+    Linkedin_Content:
+      parsed.linkedin_content || "",
+
+    Linkedin_Virality_Score:
+      parsed.linkedin_virality_score || "",
+
+    Linkedin_Best_Time:
+      parsed.linkedin_best_post_time || "",
+
+    Linkedin_Image_Prompt:
+      parsed.linkedin_image_prompt || ""
+
+  }
+};
+
+CODE_JS_LINKEDIN
+const randomSeed =
+Math.floor(Math.random() * 100000);
+
+const oldData =
+$('Filter_Unprocessed_Posts').item.json;
+
+const linkedinContent =
+$('Parse_Linkedin1').item.json.Linkedin_Content || "";
+
+const linkedinText =
+encodeURIComponent(linkedinContent);
+
+const linkedinLink =
+`https://www.linkedin.com/feed/?shareActive=true&text=${linkedinText}`;
+
+const linkedinImageUrl =
+`https://image.pollinations.ai/prompt/${encodeURIComponent($('Parse_Linkedin1').item.json.Linkedin_Image_Prompt)}?model=flux&width=1200&height=1200&seed=${randomSeed}&nologo=true`;
+
+return {
+json: {
+
+...oldData,
+
+Linkedin_Content:
+linkedinContent,
+
+Linkedin_Virality_Score:
+$('Parse_Linkedin1').item.json.Linkedin_Virality_Score,
+
+Linkedin_Best_Time:
+$('Parse_Linkedin1').item.json.Linkedin_Best_Time,
+
+Linkedin_Image_Prompt:
+$('Parse_Linkedin1').item.json.Linkedin_Image_Prompt,
+
+Linkedin_Image_URL:
+linkedinImageUrl,
+
+LinkedIn_Link:
+linkedinLink,
+
+Regenerate_Linkedin:
+"NO",
+
+Status:
+"Generated",
+
+Generated_At:
+new Date().toLocaleString(
+"en-IN",
+{
+timeZone: "Asia/Kolkata"
+}
+)
+
+}
+};
+
+WF3:
+
+Filter_Approved_Posts:
+const allItems = $input.all();
+
+const output = [];
+
+for (const item of allItems) {
+
+  const row = item.json;
+
+  const approval =
+    String(row.Approval || "")
+      .trim()
+      .toLowerCase();
+
+  const status =
+    String(row.Status || "")
+      .trim()
+      .toLowerCase();
+
+  if (
+    approval === "yes" &&
+    status === "generated"
+  ) {
+
+    output.push({
+      json: row
+    });
+
+  }
+
+}
+
+return output;
+
+Check_Post_Time:
+const now = new Date();
+
+const output = [];
+
+for (const item of $input.all()) {
+
+  try {
+
+    const raw =
+      String(item.json.Post_Time || "").trim();
+
+    if (!raw) continue;
+
+    // Split date & time
+    const parts = raw.split(" ");
+
+    if (parts.length < 2) continue;
+
+    const datePart = parts[0];
+    const timePart = parts[1];
+
+    // Support single digit day/month too
+    let [day, month, year] =
+      datePart.split("/");
+
+    day = day.padStart(2, "0");
+    month = month.padStart(2, "0");
+
+    // Support HH:MM also
+    let finalTime = timePart;
+
+    if (timePart.length === 5) {
+      finalTime += ":00";
+    }
+
+    // Create ISO
+    const iso =
+`${year}-${month}-${day}T${finalTime}+05:30`;
+
+    const postTime = new Date(iso);
+
+    // Debug
+    console.log("NOW:", now);
+    console.log("POST:", postTime);
+
+    // Compare
+    if (now.getTime() >= postTime.getTime()) {
+
+      output.push({
+        json: item.json
+      });
+
+    }
+
+  } catch (e) {
+
+    console.log("ERROR:", e);
+
+  }
+
+}
+
+return output;
+
+Code in JavaScript1:
+const message = `🚀 AI Scheduled Post Ready
+
+━━━━━━━━━━━━━━
+
+📝 TOPIC:
+${$json.Topic}
+
+━━━━━━━━━━━━━━
+
+🔵 LINKEDIN CONTENT
+
+${$json.Linkedin_Content}
+
+━━━━━━━━━━━━━━
+
+⚫ TWITTER/X CONTENT
+
+${$json.Twitter_Content}
+
+━━━━━━━━━━━━━━
+
+Choose platform below to publish.
+`;
+
+return {
+  json: {
+
+    telegram_message:
+      message,
+
+    linkedin_image:
+      $json.Linkedin_Image_URL,
+
+    twitter_image:
+      $json.Twitter_Image_URL,
+
+    LinkedIn_Link:
+      $json.LinkedIn_Link,
+
+    Twitter_Link:
+      $json.Twitter_Link
+  }
+};

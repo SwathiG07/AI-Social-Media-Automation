@@ -1,0 +1,2907 @@
+{
+  "name": "AI SOCIAL AUTOMATION",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -1008,
+        1648
+      ],
+      "id": "92d45b63-0c31-40fb-97d5-18b7ae3d9ef4",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an expert Twitter/X content strategist.\n\nTOPIC:\n{{$json.Topic}}\n\nBRAND VOICE:\n{{$json.Brand_Voice}}\n\nCreate ONE highly engaging Twitter/X thread.\n\nSTRICT RULES:\n\n* Each tweet must stay under 240 characters\n* Human sounding and conversational\n* Professional but engaging\n* Strong hooks\n* Avoid generic motivational lines\n* Avoid emojis\n* EVERY SINGLE tweet must end with 3–5 highly relevant Twitter/X hashtags\n* Hashtags must appear INSIDE EACH tweet block\n* Do NOT place hashtags only at the end of the full thread\n* Every tweet should independently look post-ready\n* Hashtags should feel modern, viral, startup/tech/social-media style\n* Avoid generic hashtags like #success #motivation\n* Use hashtags people actually use on Twitter/X\n* No markdown\n* No explanations\n* No intro text\n* The writing style MUST strongly match the BRAND VOICE\n\nSTRICT OUTPUT FORMAT:\n\n===TWEET===\ntweet text\n\n#hashtags\n\n===SCORE===\nscore\n\n===TWEET===\ntweet text\n\n#hashtags\n\n===SCORE===\nscore\n\n===TWEET===\ntweet text\n\n#hashtags\n\n===SCORE===\nscore\n\n===IMAGE_PROMPT===\nWrite a detailed cinematic PHOTOREALISTIC Twitter/X image prompt related to the topic.\n\nIMPORTANT:\n\n* highly scroll-stopping\n* emotional\n* modern social-media style\n* NOT generic office scene\n\n===BEST_POST_TIME===\nSuggest ONE BEST Twitter/X posting time in IST.\n\nFormat example:\n8:30 PM IST\n",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        192,
+        1344
+      ],
+      "id": "99d67f8e-85a8-455d-8789-8ae1b4151136",
+      "name": "AI_Twitter_Content"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "",
+          "cachedResultUrl": ""
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        192,
+        1536
+      ],
+      "id": "6803baaa-6ab3-46c1-9429-d95a740930f6",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "SMnil6kBHR6zmJgS",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an expert LinkedIn content strategist.\n\nTOPIC:\n{{$json.Topic}}\n\nBRAND VOICE:\n{{$json.Brand_Voice}}\n\nGenerate:\n\n1. Professional LinkedIn post\n2. LinkedIn virality score\n3. Best LinkedIn posting time in IST\n4. Topic-relevant LinkedIn visual prompt\n\nIMPORTANT VISUAL RULES:\n\nThe image prompt should intelligently choose the BEST visual style depending on the topic.\n\nPossible styles:\n\n* infographic\n* educational carousel\n* professional photography\n* realistic workplace scene\n* startup storytelling visual\n* productivity workspace\n* leadership/team interaction\n* technical explainer graphic\n* modern creator-style visual\n\nSTRICT RULES:\n\n* 180–250 words\n* Human storytelling\n* Professional tone\n* No emojis\n* No markdown\n* Include realistic professional hashtags\n* Image prompt must match the topic naturally\n* NO anime\n* NO cyberpunk\n* NO fantasy illustration\n* Avoid repetitive office scenes\n* Avoid generic people with laptops\n* Writing style MUST strongly match BRAND VOICE\n\nOUTPUT STRICTLY IN JSON FORMAT.\n\nEXAMPLE FORMAT:\n\n{\n\"linkedin_content\":\"LinkedIn post here\",\n\n\"linkedin_virality_score\":\"85\",\n\n\"linkedin_best_post_time\":\"9:00 AM IST\",\n\n\"linkedin_image_prompt\":\"Topic-relevant professional LinkedIn visual prompt\"\n}\n\nONLY output valid JSON.\n",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        192,
+        1856
+      ],
+      "id": "2e663025-04ac-45fe-a626-0a086593f34e",
+      "name": "AI_Linkedin_Content"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "llama-3.3-70b-versatile",
+          "mode": "list",
+          "cachedResultName": "llama-3.3-70b-versatile"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        192,
+        2048
+      ],
+      "id": "25e68c54-f878-464b-8deb-8cbe96d6aeeb",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "SMnil6kBHR6zmJgS",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const raw =\n  $json.output ||\n  $json.text ||\n  $json.response ||\n  $json.message ||\n  $json.content ||\n  $json.choices?.[0]?.message?.content ||\n  JSON.stringify($json);\n\n// ORIGINAL ROW\nconst original =\n$('Filter_Unprocessed_Posts').item.json;\n\n// BEST TIME\nconst bestTimeSplit =\n  raw.split(\"===BEST_POST_TIME===\");\n\nconst mainWithoutTime =\n  bestTimeSplit[0] || \"\";\n\nconst bestPostTime =\n  bestTimeSplit[1]?.trim() || \"\";\n\n// IMAGE PROMPT\nconst imageSplit =\n  mainWithoutTime.split(\"===IMAGE_PROMPT===\");\n\nconst tweetsSection =\n  imageSplit[0] || \"\";\n\nconst imagePrompt =\n  imageSplit[1]?.trim() || \"\";\n\n// THREAD PARSE\nconst tweetBlocks =\n  tweetsSection\n    .split(\"===TWEET===\")\n    .map(t => t.trim())\n    .filter(Boolean);\n\nconst tweets = [];\nconst scores = [];\n\ntweetBlocks.forEach(block => {\n\n  const scoreSplit =\n    block.split(\"===SCORE===\");\n\n  const tweet =\n    scoreSplit[0]?.trim() || \"\";\n\n  const score =\n    scoreSplit[1]?.trim() || \"\";\n\n  if (tweet) {\n    tweets.push(tweet);\n  }\n\n  if (score) {\n\n    scores.push(\n      `Tweet ${scores.length + 1}: ${score}`\n    );\n\n  }\n\n});\nlet bestIndex = 0;\nlet highestScore = 0;\n\nscores.forEach((s, i) => {\n\nconst num =\nparseInt(\ns.match(/\\d+/)?.[0] || \"0\"\n);\n\nif (num > highestScore) {\n\nhighestScore = num;\nbestIndex = i;\n\n}\n\n});\n\nconst bestTweet =\ntweets[bestIndex] || tweets[0];\nreturn {\n  json: {\n\n    row_id: original.row_id,\n\n    Topic: original.Topic,\n\n    Post_Time: original.Post_Time,\n\n    Approval: original.Approval,\n    Best_Twitter_Post:\nbestTweet,\n    Brand_Voice:\n      original.Brand_Voice,\n\n    Regenerate_Twitter:\n      original.Regenerate_Twitter || \"NO\",\n\n    Regenerate_Twitter_Image:\n      original.Regenerate_Twitter_Image || \"NO\",\n\n    Twitter_Content:\n      tweets.join(\"\\n\\n\"),\n\n    Twitter_Virality_Score:\n      scores.join(\" | \"),\n\n    Twitter_Best_Time:\n      bestPostTime,\n\n    Twitter_Image_Prompt:\n      imagePrompt\n\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        608,
+        1344
+      ],
+      "id": "cdb5138e-47bf-453c-9f85-a1fc8a66d478",
+      "name": "Parse_Twitter"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1IS1o6fOj9tnEcOpLVkaZEnN_ANCxZlAbLNJvINP1fu4",
+          "mode": "list",
+          "cachedResultName": "AI_Social_Content_DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1IS1o6fOj9tnEcOpLVkaZEnN_ANCxZlAbLNJvINP1fu4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Posts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1IS1o6fOj9tnEcOpLVkaZEnN_ANCxZlAbLNJvINP1fu4/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -784,
+        1648
+      ],
+      "id": "1df829ed-a98a-479d-a23a-7984bbd8763a",
+      "name": "Get_New_Posts",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ovjSwauuQzeWTTGm",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const output = [];\n\nfor (const item of $input.all()) {\n\n  const row = item.json;\n\n  const status =\n    String(row.Status || \"\")\n      .trim();\n\n  const regenerateLinkedin =\n    String(row.Regenerate_Linkedin || \"\")\n      .trim()\n      .toUpperCase();\n\n  const regenerateTwitter =\n    String(row.Regenerate_Twitter || \"\")\n      .trim()\n      .toUpperCase();\n\n  const regenerateLinkedinImage =\n    String(row.Regenerate_Linkedin_Image || \"\")\n      .trim()\n      .toUpperCase();\n\n  const regenerateTwitterImage =\n    String(row.Regenerate_Twitter_Image || \"\")\n      .trim()\n      .toUpperCase();\n\n  // =====================================\n  // NEW POST\n  // =====================================\n\n  const isNewPost =\n    !status;\n\n  // =====================================\n  // REGENERATION\n  // =====================================\n\n  const needsRegeneration =\n\n    regenerateLinkedin === \"YES\" ||\n\n    regenerateTwitter === \"YES\" ;\n\n  // =====================================\n  // PROCESS\n  // =====================================\n\n  if (\n\n    isNewPost ||\n\n    needsRegeneration\n\n  ) {\n\n    output.push({\n      json: {\n\n        ...row,\n\n        Status:\n          isNewPost\n          ? \"PendingGeneration\"\n          : row.Status\n\n      }\n    });\n\n  }\n\n}\n\nreturn output;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -560,
+        1648
+      ],
+      "id": "efbefd5b-f1b5-4c39-a60b-bab24359ef94",
+      "name": "Filter_Unprocessed_Posts"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const raw =\n  $json.output ||\n  $json.text ||\n  $json.response ||\n  $json.message ||\n  $json.content ||\n  $json.choices?.[0]?.message?.content ||\n  JSON.stringify($json);\n\n// ORIGINAL ROW\nconst original =\n$('Filter_Unprocessed_Posts').item.json;\n\n// SAFE JSON PARSE\nlet parsed = {};\n\ntry {\n\n  parsed = JSON.parse(raw);\n\n} catch (error) {\n\n  parsed = {};\n\n}\n\nreturn {\n  json: {\n\n    row_id: original.row_id,\n\n    Topic: original.Topic,\n\n    Post_Time: original.Post_Time,\n\n    Approval: original.Approval,\n\n    Brand_Voice:\n      original.Brand_Voice,\n\n    Regenerate_Linkedin:\n      original.Regenerate_Linkedin || \"NO\",\n\n    Regenerate_Linkedin_Image:\n      original.Regenerate_Linkedin_Image || \"NO\",\n\n    Linkedin_Content:\n      parsed.linkedin_content || \"\",\n\n    Linkedin_Virality_Score:\n      parsed.linkedin_virality_score || \"\",\n\n    Linkedin_Best_Time:\n      parsed.linkedin_best_post_time || \"\",\n\n    Linkedin_Image_Prompt:\n      parsed.linkedin_image_prompt || \"\"\n\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        592,
+        1856
+      ],
+      "id": "a42d29a7-4102-4626-90df-484d62502424",
+      "name": "Parse_Linkedin"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "fieldsToMatchString": "row_id",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        992,
+        1632
+      ],
+      "id": "8c172a36-dfa2-4dac-8878-4531ee4b5a69",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "44c3d848-c244-4c63-834b-297c5941b783",
+              "name": "Linkedin_Content",
+              "value": "={{ $('CODE_JS_FULL').item.json.Linkedin_Content }}",
+              "type": "string"
+            },
+            {
+              "id": "07179bfe-a55f-44a2-9c4e-924a1dc98583",
+              "name": "Twitter_Link",
+              "value": "={{ $('CODE_JS_FULL').item.json.Twitter_Link }}",
+              "type": "string"
+            },
+            {
+              "id": "fe4be0ae-76d7-4ca5-a7b2-ee19033cb211",
+              "name": "LinkedIn_Link",
+              "value": "={{ $('CODE_JS_FULL').item.json.LinkedIn_Link }}",
+              "type": "string"
+            },
+            {
+              "id": "bb0189aa-1364-4628-a90d-da9d4e95eb37",
+              "name": "Twitter_Content",
+              "value": "={{ $('CODE_JS_FULL').item.json.Twitter_Content }}",
+              "type": "string"
+            },
+            {
+              "id": "935dfe74-da52-4ebd-8c80-b8aae650c61b",
+              "name": "Status",
+              "value": "={{ $('CODE_JS_FULL').item.json.Status }}",
+              "type": "string"
+            },
+            {
+              "id": "739a95cd-6297-4236-b5a2-2394d1b436e9",
+              "name": "Generated_At",
+              "value": "={{ $('CODE_JS_FULL').item.json.Generated_At }}",
+              "type": "string"
+            },
+            {
+              "id": "63655ce4-da89-4f44-ba54-9d76ba91a3af",
+              "name": "Linkedin_Image_Prompt",
+              "value": "={{ $('CODE_JS_FULL').item.json.Linkedin_Image_Prompt }}",
+              "type": "string"
+            },
+            {
+              "id": "acfd38b0-e230-44f3-a377-36b2db905d78",
+              "name": "Twitter_Image_Prompt",
+              "value": "={{ $('CODE_JS_FULL').item.json.Twitter_Image_Prompt }}",
+              "type": "string"
+            },
+            {
+              "id": "0338f9b8-a495-468b-8c33-663bf559a62f",
+              "name": "Linkedin_Image_URL",
+              "value": "={{ $('CODE_JS_FULL').item.json.Linkedin_Image_URL }}",
+              "type": "string"
+            },
+            {
+              "id": "178fb8a4-7315-4200-8cf1-cdcff13c9488",
+              "name": "Twitter_Image_URL",
+              "value": "={{ $('CODE_JS_FULL').item.json.Twitter_Image_URL }}",
+              "type": "string"
+            },
+            {
+              "id": "061e4667-026c-483f-8ee4-f2553dbbf371",
+              "name": "=Linkedin_Image_Drive",
+              "value": "=https://drive.google.com/file/d/{{$('Upload_Linkedin_Image').item.json.id}}/view",
+              "type": "string"
+            },
+            {
+              "id": "c4e61aa0-dea3-43b9-8324-b7d687064bd1",
+              "name": "=Twitter_Image_Drive",
+              "value": "=https://drive.google.com/file/d/{{$('Upload_Twitter_Image').item.json.id}}/view",
+              "type": "string"
+            },
+            {
+              "id": "4185dc7b-3d9a-4c50-bce6-b15385d05716",
+              "name": "Twitter_Virality_Score",
+              "value": "={{ $('CODE_JS_FULL').item.json.Twitter_Virality_Score }}",
+              "type": "string"
+            },
+            {
+              "id": "42876fb0-a17a-4091-bc04-c06e146e6d6a",
+              "name": "Linkedin_Virality_Score",
+              "value": "={{ $('CODE_JS_FULL').item.json.Linkedin_Virality_Score }}",
+              "type": "string"
+            },
+            {
+              "id": "ebd5c4df-12b0-4bb1-9f1a-b0b11a45bf68",
+              "name": "Twitter_Best_Time",
+              "value": "={{ $('CODE_JS_FULL').item.json.Twitter_Best_Time }}",
+              "type": "string"
+            },
+            {
+              "id": "9840baf6-f49b-41d3-a30b-0e5707ce7f5b",
+              "name": "Linkedin_Best_Time",
+              "value": "={{ $('CODE_JS_FULL').item.json.Linkedin_Best_Time }}",
+              "type": "string"
+            },
+            {
+              "id": "8614c3ed-398b-4e70-aea1-3c61844ddebf",
+              "name": "Regenerate_Linkedin",
+              "value": "=NO",
+              "type": "string"
+            },
+            {
+              "id": "bf414095-19fc-4d07-8b34-b5d22184b876",
+              "name": "Regenerate_Twitter",
+              "value": "=NO",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2640,
+        1632
+      ],
+      "id": "de225c88-adf6-4189-b981-dbd1dd3fcf08",
+      "name": "Prepare_Sheet_Update"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1IS1o6fOj9tnEcOpLVkaZEnN_ANCxZlAbLNJvINP1fu4",
+          "mode": "list",
+          "cachedResultName": "AI_Social_Content_DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1IS1o6fOj9tnEcOpLVkaZEnN_ANCxZlAbLNJvINP1fu4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Posts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1IS1o6fOj9tnEcOpLVkaZEnN_ANCxZlAbLNJvINP1fu4/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_id": "={{ $('CODE_JS_FULL').item.json.row_id }}",
+            "Topic": "={{ $('CODE_JS_FULL').item.json.Topic }}",
+            "Post_Time": "={{ $('CODE_JS_FULL').item.json.Post_Time }}",
+            "Approval": "=YES/NO",
+            "Status": "={{ $json.Status }}",
+            "Linkedin_Content": "={{ $json.Linkedin_Content }}",
+            "Twitter_Content": "={{ $json.Twitter_Content }}",
+            "Twitter_Link": "={{ $json.Twitter_Link }}",
+            "LinkedIn_Link": "={{ $json.LinkedIn_Link }}",
+            "Generated_At": "={{ $json.Generated_At }}",
+            "Linkedin_Image_URL": "={{ $json.Linkedin_Image_URL }}",
+            "Linkedin_Image_Prompt": "={{ $json.Linkedin_Image_Prompt }}",
+            "Twitter_Image_URL": "={{ $json.Twitter_Image_URL }}",
+            "Twitter_Image_Prompt": "={{ $json.Twitter_Image_Prompt }}",
+            "Linkedin_Image_Drive": "={{ $json.Linkedin_Image_Drive }}",
+            "Twitter_Image_Drive": "={{ $json.Twitter_Image_Drive }}",
+            "Twitter_Best_Time": "={{ $json.Twitter_Best_Time }}",
+            "Linkedin_Best_Time": "={{ $json.Linkedin_Best_Time }}",
+            "Regenerate_Linkedin": "NO",
+            "Regenerate_Twitter": "NO"
+          },
+          "matchingColumns": [
+            "row_id"
+          ],
+          "schema": [
+            {
+              "id": "row_id",
+              "displayName": "row_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Topic",
+              "displayName": "Topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Brand_Voice",
+              "displayName": "Brand_Voice",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Post_Time",
+              "displayName": "Post_Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Approval",
+              "displayName": "Approval",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Linkedin_Best_Time",
+              "displayName": "Linkedin_Best_Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Twitter_Best_Time",
+              "displayName": "Twitter_Best_Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Linkedin_Content",
+              "displayName": "Linkedin_Content",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Twitter_Content",
+              "displayName": "Twitter_Content",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Regenerate_Linkedin",
+              "displayName": "Regenerate_Linkedin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Regenerate_Twitter",
+              "displayName": "Regenerate_Twitter",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Linkedin_Image_Prompt",
+              "displayName": "Linkedin_Image_Prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Twitter_Image_Prompt",
+              "displayName": "Twitter_Image_Prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Linkedin_Image_URL",
+              "displayName": "Linkedin_Image_URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Twitter_Image_URL",
+              "displayName": "Twitter_Image_URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Linkedin_Image_Drive",
+              "displayName": "Linkedin_Image_Drive",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Twitter_Image_Drive",
+              "displayName": "Twitter_Image_Drive",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "LinkedIn_Link",
+              "displayName": "LinkedIn_Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Twitter_Link",
+              "displayName": "Twitter_Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Generated_At",
+              "displayName": "Generated_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Posted_At",
+              "displayName": "Posted_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2912,
+        1632
+      ],
+      "id": "0cd95aa0-e6f2-4901-9404-a0180c970dfb",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ovjSwauuQzeWTTGm",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -1056,
+        2912
+      ],
+      "id": "7efa39a9-9460-47f7-b477-f97faaceaea8",
+      "name": "Schedule Trigger1"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1IS1o6fOj9tnEcOpLVkaZEnN_ANCxZlAbLNJvINP1fu4",
+          "mode": "list",
+          "cachedResultName": "AI_Social_Content_DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1IS1o6fOj9tnEcOpLVkaZEnN_ANCxZlAbLNJvINP1fu4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Posts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1IS1o6fOj9tnEcOpLVkaZEnN_ANCxZlAbLNJvINP1fu4/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -816,
+        2912
+      ],
+      "id": "569818ea-3d9e-401a-9bd7-c100c52ee007",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ovjSwauuQzeWTTGm",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const allItems = $input.all();\n\nconst output = [];\n\nfor (const item of allItems) {\n\n  const row = item.json;\n\n  const approval =\n    String(row.Approval || \"\")\n      .trim()\n      .toLowerCase();\n\n  const status =\n    String(row.Status || \"\")\n      .trim()\n      .toLowerCase();\n\n  if (\n    approval === \"yes\" &&\n    status === \"generated\"\n  ) {\n\n    output.push({\n      json: row\n    });\n\n  }\n\n}\n\nreturn output;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -560,
+        2912
+      ],
+      "id": "9e18c730-9a03-4c7b-9a2e-2410a78707e9",
+      "name": "Filter_Approved_Posts"
+    },
+    {
+      "parameters": {
+        "text": "=🚀 AI Scheduled Post Ready\n\nTOPIC:\n{{ $('Check_Post_Time').item.json.Topic }}\n\nLINKEDIN IMAGE:\n{{ $('Check_Post_Time').item.json.Linkedin_Image_Drive }}\n\nTWITTER IMAGE:\n{{ $('Check_Post_Time').item.json.Twitter_Image_Drive }}\n\n[🔵 Post to LinkedIn]\n[⚫ Post to Twitter/X]",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "⚫ Post to Twitter/X",
+                    "additionalFields": {
+                      "url": "={{ $('Code in JavaScript1').item.json.Twitter_Link }}"
+                    }
+                  },
+                  {
+                    "text": "🔵 Post to LinkedIn",
+                    "additionalFields": {
+                      "url": "={{ $('Code in JavaScript1').item.json.LinkedIn_Link }}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        560,
+        2912
+      ],
+      "id": "85fe71f8-85c4-45d3-8600-931884239a40",
+      "name": "Telegram_Send_Post",
+      "webhookId": "c8930a60-fba2-4623-84ab-da31e3410ef7",
+      "credentials": {
+        "telegramApi": {
+          "id": "q34CwwdCN0ZMMoy4",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const now = new Date();\n\nconst output = [];\n\nfor (const item of $input.all()) {\n\n  try {\n\n    const raw =\n      String(item.json.Post_Time || \"\").trim();\n\n    if (!raw) continue;\n\n    // Split date & time\n    const parts = raw.split(\" \");\n\n    if (parts.length < 2) continue;\n\n    const datePart = parts[0];\n    const timePart = parts[1];\n\n    // Support single digit day/month too\n    let [day, month, year] =\n      datePart.split(\"/\");\n\n    day = day.padStart(2, \"0\");\n    month = month.padStart(2, \"0\");\n\n    // Support HH:MM also\n    let finalTime = timePart;\n\n    if (timePart.length === 5) {\n      finalTime += \":00\";\n    }\n\n    // Create ISO\n    const iso =\n`${year}-${month}-${day}T${finalTime}+05:30`;\n\n    const postTime = new Date(iso);\n\n    // Debug\n    console.log(\"NOW:\", now);\n    console.log(\"POST:\", postTime);\n\n    // Compare\n    if (now.getTime() >= postTime.getTime()) {\n\n      output.push({\n        json: item.json\n      });\n\n    }\n\n  } catch (e) {\n\n    console.log(\"ERROR:\", e);\n\n  }\n\n}\n\nreturn output;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -256,
+        2912
+      ],
+      "id": "c7b7c5c3-a5b7-4cae-b4a5-810ca7191c27",
+      "name": "Check_Post_Time"
+    },
+    {
+      "parameters": {
+        "jsCode": "const message = `🚀 AI Scheduled Post Ready\n\n━━━━━━━━━━━━━━\n\n📝 TOPIC:\n${$json.Topic}\n\n━━━━━━━━━━━━━━\n\n🔵 LINKEDIN CONTENT\n\n${$json.Linkedin_Content}\n\n━━━━━━━━━━━━━━\n\n⚫ TWITTER/X CONTENT\n\n${$json.Twitter_Content}\n\n━━━━━━━━━━━━━━\n\nChoose platform below to publish.\n`;\n\nreturn {\n  json: {\n\n    telegram_message:\n      message,\n\n    linkedin_image:\n      $json.Linkedin_Image_URL,\n\n    twitter_image:\n      $json.Twitter_Image_URL,\n\n    LinkedIn_Link:\n      $json.LinkedIn_Link,\n\n    Twitter_Link:\n      $json.Twitter_Link\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        16,
+        2912
+      ],
+      "id": "4c8ddab7-05d8-40fa-8f76-5130d7dcab55",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "url": "={{$json.Linkedin_Image_URL}}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "=linkedin_image"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1552,
+        1632
+      ],
+      "id": "d2aedb5f-2523-40e1-b58b-786ba3bff679",
+      "name": "Download_Linkedin_Image"
+    },
+    {
+      "parameters": {
+        "inputDataFieldName": "=linkedin_image",
+        "name": "=linkedin_{{$json.Topic}}.png",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "",
+          "cachedResultName": "",
+          "cachedResultUrl": ""
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "",
+          "cachedResultUrl": ""
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1872,
+        1632
+      ],
+      "id": "729989d2-2cd0-4e82-a6dc-1eabd458b7f7",
+      "name": "Upload_Linkedin_Image"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('CODE_JS_FULL').item.json.Twitter_Image_URL }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "=twitter_image"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2096,
+        1632
+      ],
+      "id": "098e0f5f-91fd-4ccc-8c73-eaed52756ad1",
+      "name": "Download_Twitter_Image"
+    },
+    {
+      "parameters": {
+        "inputDataFieldName": "=twitter_image",
+        "name": "=twitter_{{ $('CODE_JS_FULL').item.json.Topic }}png",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1bVfJU9N05mPL11ZiR1WB4oVRpNGk7Mg8",
+          "mode": "list",
+          "cachedResultName": "AI_Social_Images",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1bVfJU9N05mPL11ZiR1WB4oVRpNGk7Mg8"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2384,
+        1632
+      ],
+      "id": "4c4a6a7b-26c1-430d-909e-a79ea4c220d9",
+      "name": "Upload_Twitter_Image",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "DEgLKKFUUlSj9l33",
+          "name": "Google Drive OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1IS1o6fOj9tnEcOpLVkaZEnN_ANCxZlAbLNJvINP1fu4",
+          "mode": "list",
+          "cachedResultName": "AI_Social_Content_DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1IS1o6fOj9tnEcOpLVkaZEnN_ANCxZlAbLNJvINP1fu4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Posts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1IS1o6fOj9tnEcOpLVkaZEnN_ANCxZlAbLNJvINP1fu4/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_id": "={{ $('Check_Post_Time').item.json.row_id }}",
+            "Status": "Posted",
+            "Posted_At": "={{ $('Check_Post_Time').item.json.Posted_At }}"
+          },
+          "matchingColumns": [
+            "row_id"
+          ],
+          "schema": [
+            {
+              "id": "row_id",
+              "displayName": "row_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Topic",
+              "displayName": "Topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Post_Time",
+              "displayName": "Post_Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Approval",
+              "displayName": "Approval",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Linkedin_Content",
+              "displayName": "Linkedin_Content",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Twitter_Content",
+              "displayName": "Twitter_Content",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Twitter_Link",
+              "displayName": "Twitter_Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "LinkedIn_Link",
+              "displayName": "LinkedIn_Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Generated_At",
+              "displayName": "Generated_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Linkedin_Image_URL",
+              "displayName": "Linkedin_Image_URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Twitter_Image_URL",
+              "displayName": "Twitter_Image_URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Linkedin_Image_Prompt",
+              "displayName": "Linkedin_Image_Prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Twitter_Image_Prompt",
+              "displayName": "Twitter_Image_Prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Linkedin_Image_Drive",
+              "displayName": "Linkedin_Image_Drive",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Twitter_Image_Drive",
+              "displayName": "Twitter_Image_Drive",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Content_Score",
+              "displayName": "Content_Score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Posted_At",
+              "displayName": "Posted_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        800,
+        2912
+      ],
+      "id": "a31a01d0-0f2d-490a-bec0-0c008111d642",
+      "name": "Update row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ovjSwauuQzeWTTGm",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendMediaGroup",
+        "media": {
+          "media": [
+            {
+              "media": "={{$json.linkedin_image}}",
+              "additionalFields": {
+                "caption": "🔵 LinkedIn AI Image"
+              }
+            },
+            {
+              "media": "={{$json.twitter_image}}",
+              "additionalFields": {
+                "caption": "⚫ Twitter/X AI Image"
+              }
+            }
+          ]
+        },
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        256,
+        2912
+      ],
+      "id": "763de70e-2713-4c54-aaca-aa933c2384fd",
+      "name": "Send a media group message",
+      "webhookId": "0add07bb-c52c-4127-947e-29d22983044f",
+      "credentials": {
+        "telegramApi": {
+          "id": "q34CwwdCN0ZMMoy4",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{$json.Regenerate_Twitter}}",
+                    "rightValue": "=YES",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "b45ed768-07d0-428f-b772-81afcc141a40"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "fae95520-4ad7-479e-8eb7-836a3a660cad",
+                    "leftValue": "={{$json.Status}}",
+                    "rightValue": "=PendingGeneration",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "ed9c1dfd-0d42-465e-a6b8-f4b861cd328a",
+                    "leftValue": "={{$json.Regenerate_Linkedin}}",
+                    "rightValue": "=YES",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -272,
+        1632
+      ],
+      "id": "6fd377ed-5074-42ef-a1be-c41c7d57f6b3",
+      "name": "Regeneration_Router"
+    },
+    {
+      "parameters": {
+        "jsCode": "const randomSeed =\nMath.floor(Math.random() * 100000);\n\nconst oldData =\n$('Filter_Unprocessed_Posts').item.json;\n\nconst linkedinContent =\n$('Parse_Linkedin1').item.json.Linkedin_Content || \"\";\n\nconst linkedinText =\nencodeURIComponent(linkedinContent);\n\nconst linkedinLink =\n`https://www.linkedin.com/feed/?shareActive=true&text=${linkedinText}`;\n\nconst linkedinImageUrl =\n`https://image.pollinations.ai/prompt/${encodeURIComponent($('Parse_Linkedin1').item.json.Linkedin_Image_Prompt)}?model=flux&width=1200&height=1200&seed=${randomSeed}&nologo=true`;\n\nreturn {\njson: {\n\n...oldData,\n\nLinkedin_Content:\nlinkedinContent,\n\nLinkedin_Virality_Score:\n$('Parse_Linkedin1').item.json.Linkedin_Virality_Score,\n\nLinkedin_Best_Time:\n$('Parse_Linkedin1').item.json.Linkedin_Best_Time,\n\nLinkedin_Image_Prompt:\n$('Parse_Linkedin1').item.json.Linkedin_Image_Prompt,\n\nLinkedin_Image_URL:\nlinkedinImageUrl,\n\nLinkedIn_Link:\nlinkedinLink,\n\nRegenerate_Linkedin:\n\"NO\",\n\nStatus:\n\"Generated\",\n\nGenerated_At:\nnew Date().toLocaleString(\n\"en-IN\",\n{\ntimeZone: \"Asia/Kolkata\"\n}\n)\n\n}\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1008,
+        1904
+      ],
+      "id": "a0400202-90d6-41ad-b2e5-4388f15f0d89",
+      "name": "CODE_JS_LINKEDIN"
+    },
+    {
+      "parameters": {
+        "jsCode": "const randomSeed =\nMath.floor(Math.random() * 100000);\n\nconst oldData =\n$('Filter_Unprocessed_Posts').item.json;\n\n// ALL TWEETS\nconst twitterContent =\n$('Parse_Twitter1').item.json.Twitter_Content || \"\";\n\n// ONLY BEST TWEET\nconst twitterButtonContent =\n$('Parse_Twitter1').item.json.Best_Twitter_Post || \"\";\n\n// BUTTON TEXT\nconst twitterText =\nencodeURIComponent(twitterButtonContent);\n\n// TWITTER BUTTON LINK\nconst twitterLink =\n`https://twitter.com/intent/tweet?text=${twitterText}`;\n\n// IMAGE URL\nconst twitterImageUrl =\n`https://image.pollinations.ai/prompt/${encodeURIComponent($('Parse_Twitter1').item.json.Twitter_Image_Prompt)}?model=flux&width=1024&height=576&seed=${randomSeed + 1}&nologo=true`;\n\nreturn {\njson: {\n\n...oldData,\n\n// STORE ALL TWEETS\nTwitter_Content:\ntwitterContent,\n\n// STORE BEST TWEET\nTwitter_Button_Content:\ntwitterButtonContent,\n\nTwitter_Virality_Score:\n$('Parse_Twitter1').item.json.Twitter_Virality_Score,\n\nTwitter_Best_Time:\n$('Parse_Twitter1').item.json.Twitter_Best_Time,\n\nTwitter_Image_Prompt:\n$('Parse_Twitter1').item.json.Twitter_Image_Prompt,\n\nTwitter_Image_URL:\ntwitterImageUrl,\n\n// BUTTON POSTS ONLY ONE TWEET\nTwitter_Link:\ntwitterLink,\n\nRegenerate_Twitter:\n\"NO\",\n\nStatus:\n\"Generated\",\n\nGenerated_At:\nnew Date().toLocaleString(\n\"en-IN\",\n{\ntimeZone: \"Asia/Kolkata\"\n}\n)\n\n}\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        992,
+        1312
+      ],
+      "id": "64060f1f-f198-42fe-8dd9-76dea3f082ef",
+      "name": "CODE_JS_TWITTER"
+    },
+    {
+      "parameters": {
+        "jsCode": "const randomSeed =\nMath.floor(Math.random() * 100000);\n\n// ALL GENERATED TWEETS (for Google Sheet)\nconst twitterContent =\n$('Parse_Twitter').item.json.Twitter_Content || \"\";\n\n// ONLY BEST TWEET (for Twitter button)\nconst twitterButtonContent =\n$('Parse_Twitter').item.json.Best_Twitter_Post || \"\";\n\nconst linkedinContent =\n$('Parse_Linkedin').item.json.Linkedin_Content || \"\";\n\n// ENCODE\nconst twitterText =\nencodeURIComponent(twitterButtonContent);\n\nconst linkedinText =\nencodeURIComponent(linkedinContent);\n\n// SOCIAL LINKS\nconst twitterLink =\n`https://twitter.com/intent/tweet?text=${twitterText}`;\n\nconst linkedinLink =\n`https://www.linkedin.com/feed/?shareActive=true&text=${linkedinText}`;\n\n// IMAGE URLS\nconst linkedinImageUrl =\n`https://image.pollinations.ai/prompt/${encodeURIComponent($('Parse_Linkedin').item.json.Linkedin_Image_Prompt)}?model=flux&width=1200&height=1200&seed=${randomSeed}&nologo=true`;\n\nconst twitterImageUrl =\n`https://image.pollinations.ai/prompt/${encodeURIComponent($('Parse_Twitter').item.json.Twitter_Image_Prompt)}?model=flux&width=1024&height=576&seed=${randomSeed + 1}&nologo=true`;\n\nreturn {\n\njson: {\n\n...$('Filter_Unprocessed_Posts').item.json,\n\n// STORE ALL TWEETS\nTwitter_Content:\ntwitterContent,\n\n// STORE BEST TWEET\nTwitter_Button_Content:\ntwitterButtonContent,\n\nLinkedin_Content:\nlinkedinContent,\n\nTwitter_Virality_Score:\n$('Parse_Twitter').item.json.Twitter_Virality_Score,\n\nLinkedin_Virality_Score:\n$('Parse_Linkedin').item.json.Linkedin_Virality_Score,\n\nTwitter_Best_Time:\n$('Parse_Twitter').item.json.Twitter_Best_Time,\n\nLinkedin_Best_Time:\n$('Parse_Linkedin').item.json.Linkedin_Best_Time,\n\nTwitter_Image_Prompt:\n$('Parse_Twitter').item.json.Twitter_Image_Prompt,\n\nLinkedin_Image_Prompt:\n$('Parse_Linkedin').item.json.Linkedin_Image_Prompt,\n\nTwitter_Image_URL:\ntwitterImageUrl,\n\nLinkedin_Image_URL:\nlinkedinImageUrl,\n\n// BUTTON LINKS\nTwitter_Link:\ntwitterLink,\n\nLinkedIn_Link:\nlinkedinLink,\n\nRegenerate_Linkedin:\n\"NO\",\n\nRegenerate_Twitter:\n\"NO\",\n\nStatus:\n\"Generated\",\n\nGenerated_At:\nnew Date().toLocaleString(\n\"en-IN\",\n{\ntimeZone: \"Asia/Kolkata\"\n}\n)\n\n}\n\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1280,
+        1632
+      ],
+      "id": "5f33dbbd-1f98-41c0-a91d-ad6277acf8ed",
+      "name": "CODE_JS_FULL"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an expert Twitter/X content strategist.\n\nTOPIC:\n{{$json.Topic}}\n\nBRAND VOICE:\n{{$json.Brand_Voice}}\n\nCreate ONE highly engaging Twitter/X thread.\n\nSTRICT RULES:\n\n* Each tweet must stay under 240 characters\n* Human sounding and conversational\n* Professional but engaging\n* Strong hooks\n* Avoid generic motivational lines\n* Avoid emojis\n* EVERY SINGLE tweet must end with 3–5 highly relevant Twitter/X hashtags\n* Hashtags must appear INSIDE EACH tweet block\n* Do NOT place hashtags only at the end of the full thread\n* Every tweet should independently look post-ready\n* Hashtags should feel modern, viral, startup/tech/social-media style\n* Avoid generic hashtags like #success #motivation\n* Use hashtags people actually use on Twitter/X\n* No markdown\n* No explanations\n* No intro text\n* The writing style MUST strongly match the BRAND VOICE\n\nSTRICT OUTPUT FORMAT:\n\n===TWEET===\ntweet text\n\n#hashtags\n\n===SCORE===\nscore\n\n===TWEET===\ntweet text\n\n#hashtags\n\n===SCORE===\nscore\n\n===TWEET===\ntweet text\n\n#hashtags\n\n===SCORE===\nscore\n\n===IMAGE_PROMPT===\nWrite a detailed cinematic PHOTOREALISTIC Twitter/X image prompt related to the topic.\n\nIMPORTANT:\n\n* highly scroll-stopping\n* emotional\n* modern social-media style\n* NOT generic office scene\n\n===BEST_POST_TIME===\nSuggest ONE BEST Twitter/X posting time in IST.\n\nFormat example:\n8:30 PM IST\n",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        112,
+        976
+      ],
+      "id": "b873ee4c-ceff-4902-aa96-39305547e41c",
+      "name": "AI_Twitter_Content1"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "llama-3.3-70b-versatile",
+          "mode": "list",
+          "cachedResultName": "llama-3.3-70b-versatile"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        112,
+        1168
+      ],
+      "id": "ccf3ead0-30ad-4cc0-a22f-aeb6e99cc0a3",
+      "name": "OpenAI Chat Model2",
+      "credentials": {
+        "openAiApi": {
+          "id": "SMnil6kBHR6zmJgS",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const raw =\n$json.output ||\n$json.text ||\n$json.response ||\n$json.message ||\n$json.content ||\n$json.choices?.[0]?.message?.content ||\nJSON.stringify($json);\n\n// ORIGINAL ROW\nconst original =\n$('Filter_Unprocessed_Posts').item.json;\n\n// BEST TIME\nconst bestTimeSplit =\nraw.split(\"===BEST_POST_TIME===\");\n\nconst mainWithoutTime =\nbestTimeSplit[0] || \"\";\n\nconst bestPostTime =\nbestTimeSplit[1]?.trim() || \"\";\n\n// IMAGE PROMPT\nconst imageSplit =\nmainWithoutTime.split(\"===IMAGE_PROMPT===\");\n\nconst tweetsSection =\nimageSplit[0] || \"\";\n\nconst imagePrompt =\nimageSplit[1]?.trim() || \"\";\n\n// THREAD PARSE\nconst tweetBlocks =\ntweetsSection\n.split(\"===TWEET===\")\n.map(t => t.trim())\n.filter(Boolean);\n\nconst tweets = [];\nconst scores = [];\n\ntweetBlocks.forEach(block => {\n\nconst scoreSplit =\nblock.split(\"===SCORE===\");\n\nconst tweet =\nscoreSplit[0]?.trim() || \"\";\n\nconst score =\nscoreSplit[1]?.trim() || \"\";\n\nif (tweet) {\ntweets.push(tweet);\n}\n\nif (score) {\n\n```\nscores.push(\n  `Tweet ${scores.length + 1}: ${score}`\n);\n```\n\n}\n\n});\n\n// BEST TWEET SELECTION\nlet bestIndex = 0;\nlet highestScore = 0;\n\nscores.forEach((s, i) => {\n\nconst num =\nparseInt(\ns.match(/\\d+/)?.[0] || \"0\"\n);\n\nif (num > highestScore) {\n\n```\nhighestScore = num;\nbestIndex = i;\n```\n\n}\n\n});\n\nconst bestTweet =\ntweets[bestIndex] || tweets[0];\n\nreturn {\njson: {\n\n```\nrow_id: original.row_id,\n\nTopic: original.Topic,\n\nPost_Time: original.Post_Time,\n\nApproval: original.Approval,\n\nBrand_Voice:\n  original.Brand_Voice,\n\nRegenerate_Twitter:\n  original.Regenerate_Twitter || \"NO\",\n\nRegenerate_Twitter_Image:\n  original.Regenerate_Twitter_Image || \"NO\",\n\n// ALL TWEETS\nTwitter_Content:\n  tweets.join(\"\\n\\n\"),\n\n// ONLY BEST TWEET\nBest_Twitter_Post:\n  bestTweet,\n\nTwitter_Virality_Score:\n  scores.join(\" | \"),\n\nTwitter_Best_Time:\n  bestPostTime,\n\nTwitter_Image_Prompt:\n  imagePrompt\n```\n\n}\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        512,
+        976
+      ],
+      "id": "fff760eb-a7ca-4633-9634-a99851c8c5de",
+      "name": "Parse_Twitter1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an expert LinkedIn content strategist.\n\nTOPIC:\n{{$json.Topic}}\n\nBRAND VOICE:\n{{$json.Brand_Voice}}\n\nGenerate:\n\n1. Professional LinkedIn post\n2. LinkedIn virality score\n3. Best LinkedIn posting time in IST\n4. Topic-relevant LinkedIn visual prompt\n\nIMPORTANT VISUAL RULES:\n\nThe image prompt should intelligently choose the BEST visual style depending on the topic.\n\nPossible styles:\n\n* infographic\n* educational carousel\n* professional photography\n* realistic workplace scene\n* startup storytelling visual\n* productivity workspace\n* leadership/team interaction\n* technical explainer graphic\n* modern creator-style visual\n\nSTRICT RULES:\n\n* 180–250 words\n* Human storytelling\n* Professional tone\n* No emojis\n* No markdown\n* Include realistic professional hashtags\n* Image prompt must match the topic naturally\n* NO anime\n* NO cyberpunk\n* NO fantasy illustration\n* Avoid repetitive office scenes\n* Avoid generic people with laptops\n* Writing style MUST strongly match BRAND VOICE\n\nOUTPUT STRICTLY IN JSON FORMAT.\n\nEXAMPLE FORMAT:\n\n{\n\"linkedin_content\":\"LinkedIn post here\",\n\n\"linkedin_virality_score\":\"85\",\n\n\"linkedin_best_post_time\":\"9:00 AM IST\",\n\n\"linkedin_image_prompt\":\"Topic-relevant professional LinkedIn visual prompt\"\n}\n\nONLY output valid JSON.\n",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        192,
+        2240
+      ],
+      "id": "73fcbd66-ad11-477f-85ed-18f84a844018",
+      "name": "AI_Linkedin_Content1"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "llama-3.3-70b-versatile",
+          "mode": "list",
+          "cachedResultName": "llama-3.3-70b-versatile"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        192,
+        2432
+      ],
+      "id": "1e243e21-47f1-4c73-ab6a-65d1794e67ee",
+      "name": "OpenAI Chat Model3",
+      "credentials": {
+        "openAiApi": {
+          "id": "SMnil6kBHR6zmJgS",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const raw =\n  $json.output ||\n  $json.text ||\n  $json.response ||\n  $json.message ||\n  $json.content ||\n  $json.choices?.[0]?.message?.content ||\n  JSON.stringify($json);\n\n// ORIGINAL ROW\nconst original =\n$('Filter_Unprocessed_Posts').item.json;\n\n// SAFE JSON PARSE\nlet parsed = {};\n\ntry {\n\n  parsed = JSON.parse(raw);\n\n} catch (error) {\n\n  parsed = {};\n\n}\n\nreturn {\n  json: {\n\n    row_id: original.row_id,\n\n    Topic: original.Topic,\n\n    Post_Time: original.Post_Time,\n\n    Approval: original.Approval,\n\n    Brand_Voice:\n      original.Brand_Voice,\n\n    Regenerate_Linkedin:\n      original.Regenerate_Linkedin || \"NO\",\n\n    Regenerate_Linkedin_Image:\n      original.Regenerate_Linkedin_Image || \"NO\",\n\n    Linkedin_Content:\n      parsed.linkedin_content || \"\",\n\n    Linkedin_Virality_Score:\n      parsed.linkedin_virality_score || \"\",\n\n    Linkedin_Best_Time:\n      parsed.linkedin_best_post_time || \"\",\n\n    Linkedin_Image_Prompt:\n      parsed.linkedin_image_prompt || \"\"\n\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        592,
+        2240
+      ],
+      "id": "e514808b-9d25-4e99-9783-bbd88b4dbb2d",
+      "name": "Parse_Linkedin1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bb0189aa-1364-4628-a90d-da9d4e95eb37",
+              "name": "Twitter_Content",
+              "value": "={{ $('CODE_JS_TWITTER').item.json.Twitter_Content }}",
+              "type": "string"
+            },
+            {
+              "id": "739a95cd-6297-4236-b5a2-2394d1b436e9",
+              "name": "Generated_At",
+              "value": "={{ $('CODE_JS_TWITTER').item.json.Generated_At }}",
+              "type": "string"
+            },
+            {
+              "id": "acfd38b0-e230-44f3-a377-36b2db905d78",
+              "name": "Twitter_Image_Prompt",
+              "value": "={{ $('CODE_JS_TWITTER').item.json.Twitter_Image_Prompt }}",
+              "type": "string"
+            },
+            {
+              "id": "178fb8a4-7315-4200-8cf1-cdcff13c9488",
+              "name": "Twitter_Image_URL",
+              "value": "={{ $('CODE_JS_TWITTER').item.json.Twitter_Image_URL }}",
+              "type": "string"
+            },
+            {
+              "id": "4185dc7b-3d9a-4c50-bce6-b15385d05716",
+              "name": "Twitter_Virality_Score",
+              "value": "={{ $('CODE_JS_TWITTER').item.json.Twitter_Virality_Score }}",
+              "type": "string"
+            },
+            {
+              "id": "ebd5c4df-12b0-4bb1-9f1a-b0b11a45bf68",
+              "name": "Twitter_Best_Time",
+              "value": "={{ $('CODE_JS_TWITTER').item.json.Twitter_Best_Time }}",
+              "type": "string"
+            },
+            {
+              "id": "bf414095-19fc-4d07-8b34-b5d22184b876",
+              "name": "Regenerate_Twitter",
+              "value": "=NO",
+              "type": "string"
+            },
+            {
+              "id": "7b9261aa-0239-43b4-8f4e-5d3317b1ec24",
+              "name": "Twitter_Link",
+              "value": "={{ $('CODE_JS_TWITTER').item.json.Twitter_Link }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1216,
+        1312
+      ],
+      "id": "53fe8461-d894-435b-ac1b-f3e918752f4e",
+      "name": "Prepare_Sheet_Update1"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1IS1o6fOj9tnEcOpLVkaZEnN_ANCxZlAbLNJvINP1fu4",
+          "mode": "list",
+          "cachedResultName": "AI_Social_Content_DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1IS1o6fOj9tnEcOpLVkaZEnN_ANCxZlAbLNJvINP1fu4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Posts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1IS1o6fOj9tnEcOpLVkaZEnN_ANCxZlAbLNJvINP1fu4/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_id": "={{ $('CODE_JS_TWITTER').item.json.row_id }}",
+            "Status": "={{ $('CODE_JS_TWITTER').item.json.Status }}",
+            "Twitter_Content": "={{ $('CODE_JS_TWITTER').item.json.Twitter_Content }}",
+            "Twitter_Link": "={{ $('CODE_JS_TWITTER').item.json.Twitter_Link }}",
+            "Generated_At": "={{ $('CODE_JS_TWITTER').item.json.Generated_At }}",
+            "Twitter_Image_URL": "={{ $json.Twitter_Image_URL }}",
+            "Twitter_Image_Prompt": "={{ $json.Twitter_Image_Prompt }}",
+            "Regenerate_Twitter": "NO"
+          },
+          "matchingColumns": [
+            "row_id"
+          ],
+          "schema": [
+            {
+              "id": "row_id",
+              "displayName": "row_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Topic",
+              "displayName": "Topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Brand_Voice",
+              "displayName": "Brand_Voice",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Post_Time",
+              "displayName": "Post_Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Approval",
+              "displayName": "Approval",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Linkedin_Best_Time",
+              "displayName": "Linkedin_Best_Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Twitter_Best_Time",
+              "displayName": "Twitter_Best_Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Linkedin_Content",
+              "displayName": "Linkedin_Content",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Twitter_Content",
+              "displayName": "Twitter_Content",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Regenerate_Linkedin",
+              "displayName": "Regenerate_Linkedin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Regenerate_Twitter",
+              "displayName": "Regenerate_Twitter",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Linkedin_Image_Prompt",
+              "displayName": "Linkedin_Image_Prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Twitter_Image_Prompt",
+              "displayName": "Twitter_Image_Prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Linkedin_Image_URL",
+              "displayName": "Linkedin_Image_URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Twitter_Image_URL",
+              "displayName": "Twitter_Image_URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Linkedin_Image_Drive",
+              "displayName": "Linkedin_Image_Drive",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Twitter_Image_Drive",
+              "displayName": "Twitter_Image_Drive",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "LinkedIn_Link",
+              "displayName": "LinkedIn_Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Twitter_Link",
+              "displayName": "Twitter_Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Generated_At",
+              "displayName": "Generated_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Posted_At",
+              "displayName": "Posted_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1440,
+        1312
+      ],
+      "id": "fb83d364-5d2e-4411-b9d4-0f68113010ee",
+      "name": "Update row in sheet2",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ovjSwauuQzeWTTGm",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "44c3d848-c244-4c63-834b-297c5941b783",
+              "name": "Linkedin_Content",
+              "value": "={{ $('CODE_JS_LINKEDIN').item.json.Linkedin_Content }}",
+              "type": "string"
+            },
+            {
+              "id": "fe4be0ae-76d7-4ca5-a7b2-ee19033cb211",
+              "name": "LinkedIn_Link",
+              "value": "={{ $('CODE_JS_LINKEDIN').item.json.LinkedIn_Link }}",
+              "type": "string"
+            },
+            {
+              "id": "739a95cd-6297-4236-b5a2-2394d1b436e9",
+              "name": "Generated_At",
+              "value": "={{ $('CODE_JS_LINKEDIN').item.json.Generated_At }}",
+              "type": "string"
+            },
+            {
+              "id": "63655ce4-da89-4f44-ba54-9d76ba91a3af",
+              "name": "Linkedin_Image_Prompt",
+              "value": "={{ $('CODE_JS_LINKEDIN').item.json.Linkedin_Image_Prompt }}",
+              "type": "string"
+            },
+            {
+              "id": "0338f9b8-a495-468b-8c33-663bf559a62f",
+              "name": "Linkedin_Image_URL",
+              "value": "={{ $('CODE_JS_LINKEDIN').item.json.Linkedin_Image_URL }}",
+              "type": "string"
+            },
+            {
+              "id": "061e4667-026c-483f-8ee4-f2553dbbf371",
+              "name": "=Linkedin_Image_Drive",
+              "value": "=https://drive.google.com/file/d/{{$('Upload_Linkedin_Image1').item.json.id}}/view",
+              "type": "string"
+            },
+            {
+              "id": "42876fb0-a17a-4091-bc04-c06e146e6d6a",
+              "name": "Linkedin_Virality_Score",
+              "value": "={{ $('CODE_JS_LINKEDIN').item.json.Linkedin_Virality_Score }}",
+              "type": "string"
+            },
+            {
+              "id": "9840baf6-f49b-41d3-a30b-0e5707ce7f5b",
+              "name": "Linkedin_Best_Time",
+              "value": "={{ $('CODE_JS_LINKEDIN').item.json.Linkedin_Best_Time }}",
+              "type": "string"
+            },
+            {
+              "id": "8614c3ed-398b-4e70-aea1-3c61844ddebf",
+              "name": "Regenerate_Linkedin",
+              "value": "=NO",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1776,
+        1904
+      ],
+      "id": "45206b4d-e693-4155-9713-b5cfecb33df4",
+      "name": "Prepare_Sheet_Update2"
+    },
+    {
+      "parameters": {
+        "url": "={{$json.Linkedin_Image_URL}}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "=linkedin_image"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1280,
+        1904
+      ],
+      "id": "918d7e66-6891-4cc7-aeef-d56207d07941",
+      "name": "Download_Linkedin_Image1"
+    },
+    {
+      "parameters": {
+        "inputDataFieldName": "=linkedin_image",
+        "name": "=linkedin_{{$json.Topic}}.png",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1bVfJU9N05mPL11ZiR1WB4oVRpNGk7Mg8",
+          "mode": "list",
+          "cachedResultName": "AI_Social_Images",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1bVfJU9N05mPL11ZiR1WB4oVRpNGk7Mg8"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1520,
+        1904
+      ],
+      "id": "faa5d838-8c7e-4001-9bdf-4c8c330cc1a1",
+      "name": "Upload_Linkedin_Image1",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "DEgLKKFUUlSj9l33",
+          "name": "Google Drive OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1IS1o6fOj9tnEcOpLVkaZEnN_ANCxZlAbLNJvINP1fu4",
+          "mode": "list",
+          "cachedResultName": "AI_Social_Content_DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1IS1o6fOj9tnEcOpLVkaZEnN_ANCxZlAbLNJvINP1fu4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Posts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1IS1o6fOj9tnEcOpLVkaZEnN_ANCxZlAbLNJvINP1fu4/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_id": "={{ $('CODE_JS_LINKEDIN').item.json.row_id }}",
+            "Linkedin_Image_Drive": "={{ $json.Linkedin_Image_Drive }}",
+            "Linkedin_Best_Time": "={{ $json.Linkedin_Best_Time }}",
+            "Linkedin_Image_Prompt": "={{ $json.Linkedin_Image_Prompt }}",
+            "Linkedin_Content": "={{ $json.Linkedin_Content }}",
+            "Generated_At": "={{ $json.Generated_At }}",
+            "Linkedin_Image_URL": "={{ $json.Linkedin_Image_URL }}",
+            "Regenerate_Linkedin": "={{ $json.Regenerate_Linkedin }}",
+            "LinkedIn_Link": "={{ $json.LinkedIn_Link }}"
+          },
+          "matchingColumns": [
+            "row_id"
+          ],
+          "schema": [
+            {
+              "id": "row_id",
+              "displayName": "row_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Topic",
+              "displayName": "Topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Brand_Voice",
+              "displayName": "Brand_Voice",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Post_Time",
+              "displayName": "Post_Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Approval",
+              "displayName": "Approval",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Linkedin_Best_Time",
+              "displayName": "Linkedin_Best_Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Twitter_Best_Time",
+              "displayName": "Twitter_Best_Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Linkedin_Content",
+              "displayName": "Linkedin_Content",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Twitter_Content",
+              "displayName": "Twitter_Content",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Regenerate_Linkedin",
+              "displayName": "Regenerate_Linkedin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Regenerate_Twitter",
+              "displayName": "Regenerate_Twitter",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Linkedin_Image_Prompt",
+              "displayName": "Linkedin_Image_Prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Twitter_Image_Prompt",
+              "displayName": "Twitter_Image_Prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Linkedin_Image_URL",
+              "displayName": "Linkedin_Image_URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Twitter_Image_URL",
+              "displayName": "Twitter_Image_URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Linkedin_Image_Drive",
+              "displayName": "Linkedin_Image_Drive",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Twitter_Image_Drive",
+              "displayName": "Twitter_Image_Drive",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "LinkedIn_Link",
+              "displayName": "LinkedIn_Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Twitter_Link",
+              "displayName": "Twitter_Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Generated_At",
+              "displayName": "Generated_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Posted_At",
+              "displayName": "Posted_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2000,
+        1904
+      ],
+      "id": "3d87ca64-41fe-44c0-bc79-0a36aa3ceaa2",
+      "name": "Update row in sheet3",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ovjSwauuQzeWTTGm",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an expert Twitter engagement strategist.\n\nGenerate 3 highly engaging human-like Twitter replies.\n\nTWEET:\n{{$json.tweet}}\n\nRULES:\n\n* Human sounding\n* Professional but conversational\n* Slightly different emotional tone each time\n* Smart startup-founder style\n* Occasionally use natural emojis when suitable\n* Avoid cringe\n* Avoid spammy praise\n* Under 180 characters\n* Make replies feel authentic and social-media native\n\nOUTPUT FORMAT:\n\n===REPLY1===\nreply here\n\n===REPLY2===\nreply here\n\n===REPLY3===\nreply here\n",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        848,
+        160
+      ],
+      "id": "45fe0ece-7ad3-4837-90b9-530a2f0a71ed",
+      "name": "AI_Reply_Generator"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "llama-3.3-70b-versatile",
+          "mode": "list",
+          "cachedResultName": "llama-3.3-70b-versatile"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        848,
+        384
+      ],
+      "id": "59f00020-0de7-404c-b98a-a1b687ff5b41",
+      "name": "OpenAI Chat Model4",
+      "credentials": {
+        "openAiApi": {
+          "id": "SMnil6kBHR6zmJgS",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "text": "={{$json.message}}",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2080,
+        160
+      ],
+      "id": "b778ce1e-9fc6-4821-8cc3-8f97119d3bad",
+      "name": "Send a text message1",
+      "webhookId": "2219a4b7-9544-4d14-b31e-ecc9e3baee84"
+    },
+    {
+      "parameters": {
+        "jsCode": "const seenAccounts = new Set();\n\nconst results = [];\n\nfor (const item of $input.all()) {\n\n  const data = item.json;\n\n  const account =\n  data.creator ||\n  data.author ||\n  \"Unknown\";\n\n  // ONLY FIRST POST PER ACCOUNT\n  if (seenAccounts.has(account)) {\n    continue;\n  }\n\n  seenAccounts.add(account);\n\n  const tweet =\n  (\n    data.contentSnippet ||\n    data.content ||\n    data.title ||\n    \"\"\n  )\n  .replace(/\\n/g, \" \")\n  .replace(/<[^>]+>/g, \"\")\n  .trim();\n\n  const tweetUrl =\n(data.link || \"\")\n.replace(\n\"https://nitter.net/\",\n\"https://x.com/\"\n)\n.replace(\"#m\", \"\");\n\n  const tweetIdMatch =\n  tweetUrl.match(/status\\/(\\d+)/);\n\n  const tweetId =\n  tweetIdMatch\n  ? tweetIdMatch[1]\n  : \"\";\n\n  results.push({\n\n    json: {\n\n      account,\n\n      tweet,\n\n      tweetUrl,\n\n      tweetId\n\n    }\n\n  });\n\n}\n\nreturn results;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "0963d504-0ff4-417c-9ebe-e0ca31d00b52",
+      "name": "Extract_Tweet"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const raw =\n$json.output || \"\";\n\nconst r1 =\nraw.split(\"===REPLY1===\")[1]\n?.split(\"===REPLY2===\")[0]\n?.trim() || \"\";\n\nconst r2 =\nraw.split(\"===REPLY2===\")[1]\n?.split(\"===REPLY3===\")[0]\n?.trim() || \"\";\n\nconst r3 =\nraw.split(\"===REPLY3===\")[1]\n?.trim() || \"\";\n\n// ORIGINAL ITEM\nconst original =\n$('Compare_Ids').item.json;\n\nreturn {\n\n  json: {\n\n    account:\n    original.account,\n\n    tweet:\n    original.tweet,\n\n    tweetUrl:\n    original.tweetUrl,\n\n    tweetId:\n    original.tweetId,\n\n    output1: r1,\n\n    output2: r2,\n\n    output3: r3\n\n  }\n\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1216,
+        160
+      ],
+      "id": "62d0bb37-91fc-4b38-8f1a-2758022305dc",
+      "name": "Parse_Replies"
+    },
+    {
+      "parameters": {
+        "jsCode": "const accounts = [\n\n\"OpenAI\",\n\"AnthropicAI\",\n\"perplexity_ai\",\n\"cursor_ai\"\n];\n\nreturn accounts.map(account => {\n\n  return {\n    json: {\n\n      account\n\n    }\n  };\n\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -624,
+        160
+      ],
+      "id": "b9627ed5-86dd-48a1-9eae-480a644708f8",
+      "name": "Accounts_List"
+    },
+    {
+      "parameters": {
+        "url": "=https://nitter.net/{{$json.account}}/rss",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        -352,
+        160
+      ],
+      "id": "4f55f5dc-6a41-4f77-9f11-09b7844da41a",
+      "name": "RSS Read"
+    },
+    {
+      "parameters": {
+        "jsCode": "let text =\n\"🚀 AI Engagement Digest\\n\\n\";\n\nconst posts = $json.data || [];\n\nfor (const item of posts) {\n\nconst post =\nitem.json || item;\n\ntext +=\n`━━━━━━━━━━━━━━━\n\n🔥 ACCOUNT:\n${post.account || \"\"}\n\n📝 POST:\n${post.tweet || \"\"}\n\n🔗 LINK:\n${post.tweetUrl || \"\"}\n\n💬 Reply 1:\n<code>${post.output1 || \"\"}</code>\n\n💬 Reply 2:\n<code>${post.output2 || \"\"}</code>\n\n💬 Reply 3:\n<code>${post.output3 || \"\"}</code>\n\n\\n`;\n\n}\n\nreturn {\n  json: {\n    message: text\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1808,
+        160
+      ],
+      "id": "1c1de07d-eb1e-4c6b-acd3-e2f4af9f12cb",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1UxhVQ06MV4E_0xKV9NS_S1-1cysvzdYXEKyyh4fLzOU",
+          "mode": "list",
+          "cachedResultName": "Processed_Posts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UxhVQ06MV4E_0xKV9NS_S1-1cysvzdYXEKyyh4fLzOU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UxhVQ06MV4E_0xKV9NS_S1-1cysvzdYXEKyyh4fLzOU/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        16,
+        320
+      ],
+      "id": "06df7481-8470-4684-89da-33d5403a221d",
+      "name": "Get_Processed_IDs",
+      "alwaysOutputData": false,
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ovjSwauuQzeWTTGm",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        336,
+        160
+      ],
+      "id": "d489a6f4-b816-4ee9-893c-e2f68f532986",
+      "name": "Merge1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const processedRows =\n$items(\"Get_Processed_IDs\", 0);\n\n// Existing IDs from sheet\nconst processedIds = new Set();\n\nfor (const row of processedRows) {\n\n  if (row.json.tweetId) {\n\n    processedIds.add(\n      String(row.json.tweetId).trim()\n    );\n\n  }\n\n}\n\n// Current fetched tweets\nconst newTweets = [];\n\nfor (const item of $input.all()) {\n\n  const currentId =\n  String(item.json.tweetId).trim();\n\n  // ONLY NEW TWEETS\n  if (!processedIds.has(currentId)) {\n\n    newTweets.push(item);\n\n  }\n\n}\n\nreturn newTweets;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        592,
+        160
+      ],
+      "id": "c9171efa-cf88-48e8-a4ff-5b16a8c99630",
+      "name": "Compare_Ids"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "",
+          "cachedResultUrl": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "",
+          "cachedResultUrl": ""
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1520,
+        320
+      ],
+      "id": "a62492ec-3ac1-4c20-b046-9b16e447f4c9",
+      "name": "Save_Processed_Post"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -864,
+        160
+      ],
+      "id": "790f0223-0f69-47f1-b83e-70617d069148",
+      "name": "Schedule Trigger2"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get_New_Posts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI_Twitter_Content",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI_Linkedin_Content",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI_Twitter_Content": {
+      "main": [
+        [
+          {
+            "node": "Parse_Twitter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get_New_Posts": {
+      "main": [
+        [
+          {
+            "node": "Filter_Unprocessed_Posts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter_Unprocessed_Posts": {
+      "main": [
+        [
+          {
+            "node": "Regeneration_Router",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI_Linkedin_Content": {
+      "main": [
+        [
+          {
+            "node": "Parse_Linkedin",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse_Linkedin": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Parse_Twitter": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "CODE_JS_FULL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare_Sheet_Update": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger1": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Filter_Approved_Posts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter_Approved_Posts": {
+      "main": [
+        [
+          {
+            "node": "Check_Post_Time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram_Send_Post": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check_Post_Time": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Send a media group message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download_Linkedin_Image": {
+      "main": [
+        [
+          {
+            "node": "Upload_Linkedin_Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload_Linkedin_Image": {
+      "main": [
+        [
+          {
+            "node": "Download_Twitter_Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download_Twitter_Image": {
+      "main": [
+        [
+          {
+            "node": "Upload_Twitter_Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload_Twitter_Image": {
+      "main": [
+        [
+          {
+            "node": "Prepare_Sheet_Update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Regeneration_Router": {
+      "main": [
+        [
+          {
+            "node": "AI_Twitter_Content1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI_Twitter_Content",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "AI_Linkedin_Content",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI_Linkedin_Content1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a media group message": {
+      "main": [
+        [
+          {
+            "node": "Telegram_Send_Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CODE_JS_LINKEDIN": {
+      "main": [
+        [
+          {
+            "node": "Download_Linkedin_Image1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CODE_JS_FULL": {
+      "main": [
+        [
+          {
+            "node": "Download_Linkedin_Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CODE_JS_TWITTER": {
+      "main": [
+        [
+          {
+            "node": "Prepare_Sheet_Update1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI_Twitter_Content1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI_Linkedin_Content1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI_Linkedin_Content1": {
+      "main": [
+        [
+          {
+            "node": "Parse_Linkedin1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse_Twitter1": {
+      "main": [
+        [
+          {
+            "node": "CODE_JS_TWITTER",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse_Linkedin1": {
+      "main": [
+        [
+          {
+            "node": "CODE_JS_LINKEDIN",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI_Twitter_Content1": {
+      "main": [
+        [
+          {
+            "node": "Parse_Twitter1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare_Sheet_Update1": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download_Linkedin_Image1": {
+      "main": [
+        [
+          {
+            "node": "Upload_Linkedin_Image1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload_Linkedin_Image1": {
+      "main": [
+        [
+          {
+            "node": "Prepare_Sheet_Update2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare_Sheet_Update2": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model4": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI_Reply_Generator",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI_Reply_Generator": {
+      "main": [
+        [
+          {
+            "node": "Parse_Replies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract_Tweet": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse_Replies": {
+      "main": [
+        [
+          {
+            "node": "Save_Processed_Post",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Accounts_List": {
+      "main": [
+        [
+          {
+            "node": "RSS Read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Read": {
+      "main": [
+        [
+          {
+            "node": "Extract_Tweet",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get_Processed_IDs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Send a text message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get_Processed_IDs": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Compare_Ids",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare_Ids": {
+      "main": [
+        [
+          {
+            "node": "AI_Reply_Generator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger2": {
+      "main": [
+        [
+          {
+            "node": "Accounts_List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "7a55fa9b-a96d-4575-bd18-f3249803572a",
+  "meta": {
+    "instanceId": "1fcca3fe0455424e07c6f29e942d37f4ebc004199015afaea3068779693e416c"
+  },
+  "id": "maSuWGNoeNHC9lPc",
+  "tags": []
+}
